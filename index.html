@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Baby Warming Fun</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: 'Comic Sans MS', sans-serif; text-align: center; background-color: #e3f2fd; margin: 0; padding: 20px; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 15px; border-radius: 25px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        video, canvas { width: 100%; border-radius: 15px; border: 3px solid #64b5f6; margin-top: 10px; }
+        #video-container { position: relative; }
+        .btn { background: #4caf50; color: white; padding: 15px 25px; border: none; border-radius: 50px; font-size: 16px; font-weight: bold; cursor: pointer; margin: 10px 5px; display: inline-block; text-decoration: none; }
+        .wa-btn { background: #25D366; } /* WhatsApp Green */
+        #babyCanvas { display: none; } /* Hidden until photo is taken */
+        .instruction { font-size: 14px; color: #555; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>👶 Baby Face Swap 👶</h2>
+    <p class="instruction">Line up your face and click "Snap!"</p>
+
+    <div id="video-container">
+        <video id="video" autoplay playsinline></video>
+    </div>
+
+    <canvas id="babyCanvas"></canvas>
+
+    <button id="snap" class="btn">📸 Snap Photo!</button>
+    
+    <div id="share-area" style="display:none;">
+        <p>Looking good! Long-press the image to save, then share:</p>
+        <a id="whatsappBtn" href="#" class="btn wa-btn">Send via WhatsApp</a>
+        <button onclick="location.reload()" class="btn" style="background:#888;">Try Again</button>
+    </div>
+</div>
+
+<script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('babyCanvas');
+    const ctx = canvas.getContext('2d');
+    const snapBtn = document.getElementById('snap');
+    const shareArea = document.getElementById('share-area');
+    const babyImg = new Image();
+
+    // 1. Load your baby body template
+    babyImg.src = 'baby-body.png'; // Ensure this file is in your GitHub folder
+
+    // 2. Start Camera
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
+        .then(stream => { video.srcObject = stream; })
+        .catch(err => { alert("Please enable camera access!"); });
+
+    // 3. Capture and Overlay
+    snapBtn.addEventListener('click', () => {
+        canvas.width = babyImg.width;
+        canvas.height = babyImg.height;
+
+        // Draw Baby Body first
+        ctx.drawImage(babyImg, 0, 0);
+
+        // Define where the face should go (Adjust these numbers to match your baby-body.png)
+        const faceX = canvas.width / 2; 
+        const faceY = canvas.height * 0.3; // Adjust based on where the baby head is
+        const faceSize = 90;
+
+        // Create circular crop
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(faceX, faceY, faceSize, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Draw the video frame into the circle
+        // We draw the video frame centered on the face coordinates
+        ctx.drawImage(video, faceX - faceSize, faceY - faceSize, faceSize * 2, faceSize * 2);
+        ctx.restore();
+
+        // Hide video, show canvas and share button
+        video.style.display = 'none';
+        snapBtn.style.display = 'none';
+        canvas.style.display = 'block';
+        shareArea.style.display = 'block';
+
+        // Prepare WhatsApp Link
+        const waBtn = document.getElementById('whatsappBtn');
+        waBtn.href = "whatsapp://send?text=" + encodeURIComponent("Check out my baby face from the party! " + window.location.href);
+    });
+</script>
+
+</body>
+</html>
